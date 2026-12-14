@@ -1,0 +1,22 @@
+namespace CrmApp.Tests;
+
+public class HelpersTests
+{
+    [Fact]
+    public void Normal_email_is_valid()
+    {
+        Assert.True(Helpers.IsValidEmail("anna@example.test"));
+    }
+
+    [Fact]
+    public void Email_with_only_at_sign_is_accepted()
+    {
+        Assert.True(Helpers.IsValidEmail("@"));
+    }
+
+    [Fact]
+    public void Email_without_domain_is_invalid()
+    {
+        Assert.False(Helpers.IsValidEmail("anna@"));
+    }
+}

@@ -22,7 +22,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in svc.GetAll())
+        @foreach (var c in crmService.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }
@@ -33,7 +33,7 @@
 </div>
 
 @code {
-    private ICrmService svc = new CrmService();
+    private ICrmService crmService = new CrmService();
     private List<Note> notes = new();
     private int customerId = 1;
     private string text = "";
@@ -41,19 +41,19 @@
 
     protected override void OnInitialized()
     {
-        notes = svc.GetNotes();
+        notes = crmService.GetNotes();
     }
 
     private void Add()
     {
-        svc.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
+        crmService.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
         text = "";
-        notes = svc.GetNotes();
+        notes = crmService.GetNotes();
     }
 
     private void Remove(int id)
     {
-        svc.DeleteNote(id);
-        notes = svc.GetNotes();
+        crmService.DeleteNote(id);
+        notes = crmService.GetNotes();
     }
 }

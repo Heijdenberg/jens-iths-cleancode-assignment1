@@ -10,7 +10,7 @@ public interface ICrmService
     void Archive(int id);
     List<Customer> Search(string query);
     List<Note> GetNotes();
-    void AddNote(Note n);
+    void AddNote(Note note);
     void DeleteNote(int id);
     double GetTotalValue();
     void SendWelcomeMail(Customer c);
@@ -82,10 +82,10 @@ public class CrmService : ICrmService
 
     public List<Note> GetNotes() => Store.Notes;
 
-    public void AddNote(Note n)
+    public void AddNote(Note note)
     {
-        n.Id = Store.Notes.Count + 1;
-        Store.Notes.Add(n);
+        note.Id = Store.Notes.Count + 1;
+        Store.Notes.Add(note);
     }
 
     public void DeleteNote(int id)

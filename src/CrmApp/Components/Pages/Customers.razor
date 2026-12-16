@@ -154,17 +154,17 @@
                     {
                         try
                         {
-                            Customer tmp;
-                            if (type == "Premium") tmp = new PremiumCustomer();
-                            else tmp = new Customer();
-                            tmp.Name = name;
-                            tmp.Email = email;
-                            tmp.Company = company;
-                            tmp.Type = type;
-                            tmp.Status = "Lead";
-                            tmp.DealValue = dealValue;
-                            crmService.Add(tmp);
-                            crmService.SendWelcomeMail(tmp);
+                            Customer newCustomer;
+                            if (type == "Premium") newCustomer = new PremiumCustomer();
+                            else newCustomer = new Customer();
+                            newCustomer.Name = name;
+                            newCustomer.Email = email;
+                            newCustomer.Company = company;
+                            newCustomer.Type = type;
+                            newCustomer.Status = "Lead";
+                            newCustomer.DealValue = dealValue;
+                            crmService.Add(newCustomer);
+                            crmService.SendWelcomeMail(newCustomer);
                         }
                         catch { }
                         msg = "Sparat!";

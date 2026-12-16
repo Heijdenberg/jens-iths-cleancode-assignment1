@@ -43,7 +43,7 @@
     <button @onclick="Prev">&lt;</button>
     Sida @(page + 1)
     <button @onclick="Next">&gt;</button>
-    &nbsp; Totalt dealvärde: @total
+    &nbsp; Totalt dealvärde: @totalDealValue
 </div>
 
 <h2>Ny kund</h2>
@@ -60,20 +60,20 @@
     <button @onclick="Save">Spara</button>
 </div>
 <p style="color:green"><b>@msg</b></p>
-<pre>@stats</pre>
+<pre>@statsSummary</pre>
 
 @code {
-    private ICrmService svc = new CrmService();
-    private List<Customer> all = new();
+    private ICrmService crmService = new CrmService();
+    private List<Customer> customers = new();
     private List<Customer> pageItems = new();
     private string search = "";
     private string sortBy = "name";
     private int page = 0;
-    private double total;
+    private double totalDealValue;
     private string msg = "";
     private string name = "", email = "", company = "", type = "Standard";
     private double dealValue;
-    private string stats = "";
+    private string statsSummary = "";
 
     protected override void OnInitialized()
     {
@@ -82,20 +82,21 @@
 
     private void Load()
     {
-        all = svc.GetAll();
-        total = svc.GetTotalValue();
-        stats = svc.Stats();
+        customers = crmService.GetAll();
+        totalDealValue = crmService.GetTotalValue();
+        statsSummary = crmService.Stats();
+
         Paginate();
     }
 
     private void Paginate()
     {
-        pageItems = all.Skip(page * 10).Take(9).ToList();
+        pageItems = customers.Skip(page * 10).Take(9).ToList();
     }
 
     private void DoSearch()
     {
-        all = svc.Search(search);
+        customers = crmService.Search(search);
         page = 0;
         Paginate();
     }
@@ -109,9 +110,9 @@
 
     private void DoSort()
     {
-        if (sortBy == "name") all = all.OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
-        else if (sortBy == "company") all = all.OrderBy(c => c.Company, StringComparer.Ordinal).ToList();
-        else if (sortBy == "value") all = all.OrderByDescending(c => c.DealValue).ToList();
+        if (sortBy == "name") customers = customers.OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
+        else if (sortBy == "company") customers = customers.OrderBy(c => c.Company, StringComparer.Ordinal).ToList();
+        else if (sortBy == "value") customers = customers.OrderByDescending(c => c.DealValue).ToList();
         page = 0;
         Paginate();
     }
@@ -124,19 +125,19 @@
 
     private void Next()
     {
-        if ((page + 1) * 10 < all.Count) page++;
+        if ((page + 1) * 10 < customers.Count) page++;
         Paginate();
     }
 
     private void Archive(int id)
     {
-        svc.Archive(id);
+        crmService.Archive(id);
         Load();
     }
 
     private void Remove(int id)
     {
-        svc.Delete(id);
+        crmService.Delete(id);
         Load();
     }
 
@@ -162,13 +163,13 @@
                             tmp.Type = type;
                             tmp.Status = "Lead";
                             tmp.DealValue = dealValue;
-                            svc.Add(tmp);
-                            svc.SendWelcomeMail(tmp);
+                            crmService.Add(tmp);
+                            crmService.SendWelcomeMail(tmp);
                         }
                         catch { }
                         msg = "Sparat!";
                         name = ""; email = ""; company = ""; dealValue = 0;
-                        stats = svc.Stats();
+                        statsSummary = crmService.Stats();
                         Load();
                     }
                     else { msg = "Ogiltig e-post"; }

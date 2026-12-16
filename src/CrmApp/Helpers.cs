@@ -42,18 +42,19 @@ public static class Helpers
 
 public static class Pricing
 {
-    public static double Calc(Customer c, double price)
+    public static double Calc(Customer customer, double price)
     {
         double result;
-        if (c.Type == "Standard")
+
+        if (customer.Type == "Standard")
         {
             result = price * 1.25;
         }
-        else if (c.Type == "Premium")
+        else if (customer.Type == "Premium")
         {
             result = (price - price * 0.1) * 1.25;
         }
-        else if (c.Type == "VIP")
+        else if (customer.Type == "VIP")
         {
             result = price * 1.25 - price * 0.2;
         }
@@ -61,6 +62,7 @@ public static class Pricing
         {
             result = price * 1.25;
         }
+
         return result;
     }
 }

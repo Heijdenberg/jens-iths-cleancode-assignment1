@@ -95,4 +95,18 @@ public class CrmServiceTests
         Assert.Equal(1, testNote.Id);
         Assert.Same(testNote, Assert.Single(_svc.GetNotes()));
     }
+
+    [Fact]
+    public void DeleteNote_removes_only_the_matching_note()
+    {
+        Note noteToDelete = new Note();
+        Note noteToKeep = new Note();
+
+        _svc.AddNote(noteToDelete);
+        _svc.AddNote(noteToKeep);
+
+        _svc.DeleteNote(1);
+
+        Assert.Same(noteToKeep, Assert.Single(_svc.GetNotes()));
+    }
 }

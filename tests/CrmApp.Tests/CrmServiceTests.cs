@@ -84,4 +84,15 @@ public class CrmServiceTests
 
         Assert.Equal(expected, result);
     }
+
+    [Fact]
+    public void AddNote_assigns_id_and_makes_note_available()
+    {
+        Note testNote = new Note();
+
+        _svc.AddNote(testNote);
+
+        Assert.Equal(1, testNote.Id);
+        Assert.Same(testNote, Assert.Single(_svc.GetNotes()));
+    }
 }

@@ -131,4 +131,24 @@ public class CrmServiceTests
         Assert.Equal(newCustomer.Company, existingCustomer?.Company);
         Assert.Equal(newCustomer.DealValue, existingCustomer?.DealValue);
     }
+
+    [Fact]
+    public void Stats_reports_counts_and_average_deal_values()
+    {
+        Store.Customers = new List<Customer>
+        {
+            new Customer { Status = "Active", DealValue = 100 },
+            new Customer { Status = "Active", DealValue = 300 },
+            new Customer { Status = "Lead", DealValue = 50 },
+            new Customer { Status = "Lost", DealValue = 20 }
+        };
+
+        var result = _svc.Stats();
+
+        Assert.Equal(
+            "Active: 2 st, snitt 200\n" +
+            "Lead: 1 st, snitt 50\n" +
+            "Lost: 1 st, snitt 20\n",
+            result);
+    }
 }

@@ -30,14 +30,6 @@ public static class Helpers
 
         return customerLabel;
     }
-
-    public static double OldCalc(double a, int t)
-    {
-        // gammal prisberäkning, används inte längre
-        if (t == 1) return a * 1.25;
-        if (t == 2) return a * 1.125;
-        return a * 1.05;
-    }
 }
 
 public static class Pricing

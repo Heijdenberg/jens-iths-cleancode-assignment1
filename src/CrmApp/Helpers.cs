@@ -14,12 +14,21 @@ public static class Helpers
 
     // public static string Money2(double v) { return v.ToString("N2") + " SEK"; }
 
-    public static string Fmt(Customer x)
+    public static string Fmt(Customer customer)
     {
-        string r = x.Name + " (" + x.Company + ")";
-        if (x.Type == "VIP") r = "** " + r;
-        if (x.Type == "Premium") r = "* " + r;
-        return r;
+        string customerLabel = customer.Name + " (" + customer.Company + ")";
+
+        if (customer.Type == "VIP")
+        {
+            customerLabel = "** " + customerLabel;
+        }
+
+        if (customer.Type == "Premium")
+        {
+            customerLabel = "* " + customerLabel;
+        }
+
+        return customerLabel;
     }
 
     public static double OldCalc(double a, int t)

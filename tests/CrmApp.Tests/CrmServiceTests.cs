@@ -109,4 +109,26 @@ public class CrmServiceTests
 
         Assert.Same(noteToKeep, Assert.Single(_svc.GetNotes()));
     }
+
+    [Fact]
+    public void Update_changes_existing_customer_fields()
+    {
+        Customer newCustomer = new Customer();
+
+        newCustomer.Id = 1;
+        newCustomer.Name = "Max";
+        newCustomer.Email = "email@email.com";
+        newCustomer.Company = "MaxCo";
+        newCustomer.DealValue = 0.011101;
+
+        _svc.Update(newCustomer);
+
+        Customer? existingCustomer = _svc.GetById(1);
+
+        Assert.NotNull(existingCustomer);
+        Assert.Equal(newCustomer.Name, existingCustomer?.Name);
+        Assert.Equal(newCustomer.Email, existingCustomer?.Email);
+        Assert.Equal(newCustomer.Company, existingCustomer?.Company);
+        Assert.Equal(newCustomer.DealValue, existingCustomer?.DealValue);
+    }
 }

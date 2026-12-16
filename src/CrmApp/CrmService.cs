@@ -4,7 +4,7 @@ public interface ICrmService
 {
     List<Customer> GetAll();
     Customer? GetById(int id);
-    void Add(Customer c);
+    void Add(Customer customer);
     void Update(Customer c);
     void Delete(int id);
     void Archive(int id);
@@ -24,12 +24,16 @@ public class CrmService : ICrmService
 
     public Customer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
 
-    public void Add(Customer c)
+    public void Add(Customer customer)
     {
-        if (Store.Customers.Any(x => x.Email == c.Email))
+        if (Store.Customers.Any(existingCustomer => existingCustomer.Email == customer.Email))
+        {
             throw new InvalidOperationException("E-post finns redan");
-        c.Id = Store.Customers.Count + 1;
-        Store.Customers.Add(c);
+        }
+
+        customer.Id = Store.Customers.Count + 1;
+
+        Store.Customers.Add(customer);
     }
 
     public void Update(Customer c)

@@ -8,7 +8,7 @@ public interface ICrmService
     void Update(Customer customer);
     void Delete(int id);
     void Archive(int id);
-    List<Customer> Search(string q);
+    List<Customer> Search(string query);
     List<Note> GetNotes();
     void AddNote(Note n);
     void DeleteNote(int id);
@@ -71,11 +71,13 @@ public class CrmService : ICrmService
         GetById(id)?.Archive();
     }
 
-    public List<Customer> Search(string q)
+    public List<Customer> Search(string query)
     {
-        return Store.Customers
-            .Where(c => c.Name.Contains(q) || c.Company.ToLower().Contains(q.ToLower()))
+        List<Customer> matchingCustomers = Store.Customers
+            .Where(customer => customer.Name.Contains(query) || customer.Company.ToLower().Contains(query.ToLower()))
             .ToList();
+
+        return matchingCustomers;
     }
 
     public List<Note> GetNotes() => Store.Notes;

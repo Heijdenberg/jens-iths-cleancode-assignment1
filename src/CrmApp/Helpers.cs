@@ -7,9 +7,9 @@ public static class Helpers
         return email.Contains("@");
     }
 
-    public static string Money(double v)
+    public static string Money(double amount)
     {
-        return v + " kr";
+        return amount + " kr";
     }
 
     // public static string Money2(double v) { return v.ToString("N2") + " SEK"; }

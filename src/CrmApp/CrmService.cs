@@ -103,9 +103,9 @@ public class CrmService : ICrmService
 
     public string ExportCsv()
     {
-        var s = "id;namn;epost\n";
-        foreach (var c in Store.Customers)
-            s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
-        return s;
+        var csv = "id;namn;epost\n";
+        foreach (var customer in Store.Customers)
+            csv += customer.Id + ";" + customer.Name + ";" + customer.Email + "\n";
+        return csv;
     }
 }

@@ -1,14 +1,19 @@
 using CrmApp;
+using System.Diagnostics.CodeAnalysis;
+using Xunit.Abstractions;
 
 namespace CrmApp.Tests;
 
 [Collection("Store")]
 public class CrmServiceTests
 {
+    private readonly ITestOutputHelper _output;
     private readonly CrmService _svc = new();
 
-    public CrmServiceTests()
+    public CrmServiceTests(ITestOutputHelper output)
     {
+        _output = output;
+
         Store.Customers = new List<Customer>
         {
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
@@ -69,5 +74,14 @@ public class CrmServiceTests
         var total = _svc.GetTotalValue();
 
         Assert.Equal(2230.3, total);
+    }
+
+    [Fact]
+    public void ExportCsv_returns_header_and_one_row_per_customer()
+    {
+        string expected = "id;namn;epost\n1;Anna Exempel;anna@example.test\n2;Bo Testsson;bo@example.test\n";
+        string result = _svc.ExportCsv();
+
+        Assert.Equal(expected, result);
     }
 }

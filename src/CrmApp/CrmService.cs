@@ -13,7 +13,7 @@ public interface ICrmService
     void AddNote(Note note);
     void DeleteNote(int id);
     double GetTotalValue();
-    void SendWelcomeMail(Customer c);
+    void SendWelcomeMail(Customer customer);
     string Stats();
     string ExportCsv();
 }
@@ -95,9 +95,9 @@ public class CrmService : ICrmService
 
     public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
 
-    public void SendWelcomeMail(Customer c)
+    public void SendWelcomeMail(Customer customer)
     {
-        Console.WriteLine("Skickar mejl till " + c.Email + ": Välkommen " + c.Name);
+        Console.WriteLine("Skickar mejl till " + customer.Email + ": Välkommen " + customer.Name);
     }
 
     public string Stats()

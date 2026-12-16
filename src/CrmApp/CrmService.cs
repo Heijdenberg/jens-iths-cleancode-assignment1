@@ -5,7 +5,7 @@ public interface ICrmService
     List<Customer> GetAll();
     Customer? GetById(int id);
     void Add(Customer customer);
-    void Update(Customer c);
+    void Update(Customer customer);
     void Delete(int id);
     void Archive(int id);
     List<Customer> Search(string q);
@@ -36,18 +36,29 @@ public class CrmService : ICrmService
         Store.Customers.Add(customer);
     }
 
-    public void Update(Customer c)
+    public void Update(Customer customer)
     {
-        var old = GetById(c.Id);
-        if (old == null) return;
-        if (c.Email.Contains("@") == false)
+        var oldCustomer = GetById(customer.Id);
+
+        if (oldCustomer == null)
+        {
+            return;
+        }
+
+        if (customer.Email.Contains("@") == false)
+        {
             throw new InvalidOperationException("Ogiltig e-post");
-        if (c.Name == "")
+        }
+
+        if (customer.Name == "")
+        {
             throw new InvalidOperationException("Namn saknas");
-        old.Name = c.Name;
-        old.Email = c.Email;
-        old.Company = c.Company;
-        old.DealValue = c.DealValue;
+        }
+
+        oldCustomer.Name = customer.Name;
+        oldCustomer.Email = customer.Email;
+        oldCustomer.Company = customer.Company;
+        oldCustomer.DealValue = customer.DealValue;
     }
 
     public void Delete(int id)

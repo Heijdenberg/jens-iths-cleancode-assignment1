@@ -1,4 +1,5 @@
 using CrmApp;
+using CrmApp.Repositories;
 
 namespace CrmApp.Tests;
 

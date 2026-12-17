@@ -1,4 +1,4 @@
-namespace CrmApp;
+namespace CrmApp.Repositories;
 
 public interface ICustomerRepository
 {

@@ -20,9 +20,10 @@ public interface ICrmService
     string ExportCsv();
 }
 
-public class CrmService(ICustomerRepository customerRepository) : ICrmService
+public class CrmService(ICustomerRepository customerRepository, INoteRepository noteRepository) : ICrmService
 {
     private readonly ICustomerRepository _customerRepository = customerRepository;
+    private readonly INoteRepository _noteRepository = noteRepository;
 
     public List<Customer> GetAll() => _customerRepository.GetAll().ToList();
 
@@ -80,18 +81,16 @@ public class CrmService(ICustomerRepository customerRepository) : ICrmService
         .ToList();
 
 
-    public List<Note> GetNotes() => Store.Notes;
+    public List<Note> GetNotes() => _noteRepository.GetAll().ToList();
 
     public void AddNote(Note note)
     {
-        note.Id = Store.Notes.Count + 1;
-        Store.Notes.Add(note);
+        note.Id = _noteRepository.GetAll().Count + 1;
+
+        _noteRepository.Add(note);
     }
 
-    public void DeleteNote(int id)
-    {
-        Store.Notes.RemoveAll(n => n.Id == id);
-    }
+    public void DeleteNote(int id) => _noteRepository.Delete(id);
 
     public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);
 

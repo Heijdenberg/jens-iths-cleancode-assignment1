@@ -11,8 +11,8 @@ public class CrmServiceRepositoryTests
         var firstRepository = new FakeCustomerRepository();
         var secondRepository = new FakeCustomerRepository();
 
-        var firstService = new CrmService(firstRepository);
-        var secondService = new CrmService(secondRepository);
+        var firstService = new CrmService(firstRepository, new FakeNoteRepository());
+        var secondService = new CrmService(secondRepository, new FakeNoteRepository());
         var customer = new Customer
         {
             Name = "Erik",

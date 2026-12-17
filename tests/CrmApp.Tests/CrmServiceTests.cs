@@ -1,4 +1,5 @@
 using CrmApp;
+using CrmApp.Repositories;
 using System.Diagnostics.CodeAnalysis;
 using Xunit.Abstractions;
 
@@ -8,7 +9,7 @@ namespace CrmApp.Tests;
 public class CrmServiceTests
 {
     private readonly ITestOutputHelper _output;
-    private readonly CrmService _svc = new();
+    private readonly CrmService _svc;
 
     public CrmServiceTests(ITestOutputHelper output)
     {
@@ -20,6 +21,8 @@ public class CrmServiceTests
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         };
         Store.Notes = new List<Note>();
+
+        _svc = new CrmService(new InMemoryCustomerRepository(Store.Customers));
     }
 
     [Fact]
@@ -135,7 +138,7 @@ public class CrmServiceTests
     [Fact]
     public void Stats_reports_counts_and_average_deal_values()
     {
-        Store.Customers = new List<Customer>
+        var customers = new List<Customer>
         {
             new Customer { Status = "Active", DealValue = 100 },
             new Customer { Status = "Active", DealValue = 300 },
@@ -143,7 +146,11 @@ public class CrmServiceTests
             new Customer { Status = "Lost", DealValue = 20 }
         };
 
-        var result = _svc.Stats();
+        var inMemoryCustomerRepository = new InMemoryCustomerRepository(customers);
+
+        var svc = new CrmService(inMemoryCustomerRepository);
+
+        var result = svc.Stats();
 
         Assert.Equal(
             "Active: 2 st, snitt 200\n" +

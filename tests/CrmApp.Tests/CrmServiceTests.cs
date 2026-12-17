@@ -167,4 +167,10 @@ public class CrmServiceTests
         Assert.Equal("Arkiverad", _svc.GetById(1)?.Status);
     }
 
+    [Fact]
+    public void Archiving_a_missing_customer_does_nothing()
+    {
+        _svc.Archive(999);
+    }
+
 }

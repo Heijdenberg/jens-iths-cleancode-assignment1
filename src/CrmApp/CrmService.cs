@@ -74,7 +74,16 @@ public class CrmService(ICustomerRepository customerRepository, INoteRepository 
 
     public void Archive(int id)
     {
-        GetById(id)?.Archive();
+        Customer? customer = _customerRepository.GetById(id);
+
+        if (customer is null)
+        {
+            return;
+        }
+
+        customer.Archive();
+
+        _customerRepository.Update(customer);
     }
 
     public List<Customer> Search(string query) => _customerRepository

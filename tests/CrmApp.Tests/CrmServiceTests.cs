@@ -158,4 +158,13 @@ public class CrmServiceTests
             "Lost: 1 st, snitt 20\n",
             result);
     }
+
+    [Fact]
+    public void Archiving_a_standard_customer_sets_status_to_arkiverad()
+    {
+        _svc.Archive(1);
+
+        Assert.Equal("Arkiverad", _svc.GetById(1)?.Status);
+    }
+
 }

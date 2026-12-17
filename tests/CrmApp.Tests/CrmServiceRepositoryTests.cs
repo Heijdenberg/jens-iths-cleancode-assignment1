@@ -25,6 +25,23 @@ public class CrmServiceRepositoryTests
         Assert.Empty(secondService.GetAll());
     }
 
+    [Fact]
+    public void AddNote_uses_the_injected_note_repository()
+    {
+        var firstService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository());
+        var secondService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository());
+        var note = new Note
+        {
+            CustomerId = 1,
+            Text = "Ring om offerten"
+        };
+
+        firstService.AddNote(note);
+
+        Assert.Same(note, Assert.Single(firstService.GetNotes()));
+        Assert.Empty(secondService.GetNotes());
+    }
+
     private class FakeCustomerRepository : ICustomerRepository
     {
         private readonly List<Customer> _customers = new();
@@ -38,5 +55,17 @@ public class CrmServiceRepositoryTests
 
         public void Delete(int id) =>
             _customers.RemoveAll(customer => customer.Id == id);
+    }
+
+    private class FakeNoteRepository : INoteRepository
+    {
+        private readonly List<Note> _notes = new();
+
+        public IReadOnlyList<Note> GetAll() => _notes;
+
+        public void Add(Note note) => _notes.Add(note);
+
+        public void Delete(int id) =>
+            _notes.RemoveAll(note => note.Id == id);
     }
 }

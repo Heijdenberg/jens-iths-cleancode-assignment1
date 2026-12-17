@@ -63,6 +63,22 @@ public class CrmServiceRepositoryTests
         Assert.Equal("Anna Ny", repository.GetById(1)?.Name);
     }
 
+    [Fact]
+    public void Archive_saves_status_when_repository_returns_a_copy()
+    {
+        var repository = new CopyingCustomerRepository(new Customer
+        {
+            Id = 1,
+            Name = "Anna",
+            Status = "Active"
+        });
+        var service = new CrmService(repository, new FakeNoteRepository());
+
+        service.Archive(1);
+
+        Assert.Equal("Arkiverad", repository.GetById(1)?.Status);
+    }
+
     private class FakeCustomerRepository : ICustomerRepository
     {
         private readonly List<Customer> _customers = new();

@@ -42,6 +42,27 @@ public class CrmServiceRepositoryTests
         Assert.Empty(secondService.GetNotes());
     }
 
+    [Fact]
+    public void Update_saves_changes_when_repository_returns_a_copy()
+    {
+        var repository = new CopyingCustomerRepository(new Customer
+        {
+            Id = 1,
+            Name = "Anna",
+            Email = "anna@example.test"
+        });
+        var service = new CrmService(repository, new FakeNoteRepository());
+
+        service.Update(new Customer
+        {
+            Id = 1,
+            Name = "Anna Ny",
+            Email = "anna.ny@example.test"
+        });
+
+        Assert.Equal("Anna Ny", repository.GetById(1)?.Name);
+    }
+
     private class FakeCustomerRepository : ICustomerRepository
     {
         private readonly List<Customer> _customers = new();
@@ -68,4 +89,40 @@ public class CrmServiceRepositoryTests
         public void Delete(int id) =>
             _notes.RemoveAll(note => note.Id == id);
     }
+
+}
+
+public class CopyingCustomerRepository : ICustomerRepository
+{
+    private readonly List<Customer> _customers;
+
+    public CopyingCustomerRepository(Customer customer)
+    {
+        _customers = new List<Customer> { customer };
+    }
+
+    public IReadOnlyList<Customer> GetAll() =>
+        _customers.Select(Copy).ToList();
+
+    public Customer? GetById(int id)
+    {
+        var customer = _customers.FirstOrDefault(c => c.Id == id);
+        return customer is null ? null : Copy(customer);
+    }
+
+    public void Add(Customer customer) => _customers.Add(Copy(customer));
+
+    public void Delete(int id) =>
+        _customers.RemoveAll(customer => customer.Id == id);
+
+    private static Customer Copy(Customer customer) => new()
+    {
+        Id = customer.Id,
+        Name = customer.Name,
+        Email = customer.Email,
+        Company = customer.Company,
+        Type = customer.Type,
+        Status = customer.Status,
+        DealValue = customer.DealValue
+    };
 }

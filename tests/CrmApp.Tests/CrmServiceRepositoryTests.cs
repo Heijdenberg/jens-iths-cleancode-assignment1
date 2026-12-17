@@ -76,6 +76,16 @@ public class CrmServiceRepositoryTests
 
         public void Delete(int id) =>
             _customers.RemoveAll(customer => customer.Id == id);
+
+        public void Update(Customer customer)
+        {
+            var index = _customers.FindIndex(existing => existing.Id == customer.Id);
+
+            if (index >= 0)
+            {
+                _customers[index] = customer;
+            }
+        }
     }
 
     private class FakeNoteRepository : INoteRepository
@@ -89,7 +99,6 @@ public class CrmServiceRepositoryTests
         public void Delete(int id) =>
             _notes.RemoveAll(note => note.Id == id);
     }
-
 }
 
 public class CopyingCustomerRepository : ICustomerRepository
@@ -125,4 +134,14 @@ public class CopyingCustomerRepository : ICustomerRepository
         Status = customer.Status,
         DealValue = customer.DealValue
     };
+
+    public void Update(Customer customer)
+    {
+        var index = _customers.FindIndex(existing => existing.Id == customer.Id);
+
+        if (index >= 0)
+        {
+            _customers[index] = Copy(customer);
+        }
+    }
 }

@@ -6,4 +6,5 @@ public interface ICustomerRepository
     Customer? GetById(int id);
     void Add(Customer customer);
     void Delete(int id);
+    void Update(Customer customer);
 }

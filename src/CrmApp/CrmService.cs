@@ -66,6 +66,8 @@ public class CrmService(ICustomerRepository customerRepository, INoteRepository 
         oldCustomer.Email = customer.Email;
         oldCustomer.Company = customer.Company;
         oldCustomer.DealValue = customer.DealValue;
+
+        _customerRepository.Update(oldCustomer);
     }
 
     public void Delete(int id) => _customerRepository.Delete(id);

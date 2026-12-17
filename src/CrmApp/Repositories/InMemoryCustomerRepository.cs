@@ -18,4 +18,14 @@ public class InMemoryCustomerRepository : ICustomerRepository
 
     public void Delete(int id) =>
         _customers.RemoveAll(customer => customer.Id == id);
+
+    public void Update(Customer customer)
+    {
+        var index = _customers.FindIndex(existing => existing.Id == customer.Id);
+
+        if (index >= 0)
+        {
+            _customers[index] = customer;
+        }
+    }
 }

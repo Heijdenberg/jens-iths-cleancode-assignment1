@@ -11,7 +11,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(Store.Customers.FirstOrDefault(c => c.Id == n.CustomerId).Name)</td>
+            <td>@(crmService.GetById(n.CustomerId).Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>

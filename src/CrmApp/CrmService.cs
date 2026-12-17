@@ -1,3 +1,5 @@
+using CrmApp.Repositories;
+
 namespace CrmApp;
 
 public interface ICrmService
@@ -18,27 +20,31 @@ public interface ICrmService
     string ExportCsv();
 }
 
-public class CrmService : ICrmService
+public class CrmService(ICustomerRepository customerRepository) : ICrmService
 {
-    public List<Customer> GetAll() => Store.Customers;
+    private readonly ICustomerRepository _customerRepository = customerRepository;
 
-    public Customer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
+    public List<Customer> GetAll() => _customerRepository.GetAll().ToList();
+
+    public Customer? GetById(int id) => _customerRepository.GetById(id);
 
     public void Add(Customer customer)
     {
-        if (Store.Customers.Any(existingCustomer => existingCustomer.Email == customer.Email))
+        var customers = _customerRepository.GetAll();
+
+        if (customers.Any(existingCustomer => existingCustomer.Email == customer.Email))
         {
             throw new InvalidOperationException("E-post finns redan");
         }
 
-        customer.Id = Store.Customers.Count + 1;
+        customer.Id = customers.Count + 1;
 
-        Store.Customers.Add(customer);
+        _customerRepository.Add(customer);
     }
 
     public void Update(Customer customer)
     {
-        var oldCustomer = GetById(customer.Id);
+        var oldCustomer = _customerRepository.GetById(customer.Id);
 
         if (oldCustomer == null)
         {
@@ -61,24 +67,18 @@ public class CrmService : ICrmService
         oldCustomer.DealValue = customer.DealValue;
     }
 
-    public void Delete(int id)
-    {
-        Store.Customers.RemoveAll(c => c.Id == id);
-    }
+    public void Delete(int id) => _customerRepository.Delete(id);
 
     public void Archive(int id)
     {
         GetById(id)?.Archive();
     }
 
-    public List<Customer> Search(string query)
-    {
-        List<Customer> matchingCustomers = Store.Customers
-            .Where(customer => customer.Name.Contains(query) || customer.Company.ToLower().Contains(query.ToLower()))
-            .ToList();
+    public List<Customer> Search(string query) => _customerRepository
+        .GetAll()
+        .Where(customer => customer.Name.Contains(query) || customer.Company.ToLower().Contains(query.ToLower()))
+        .ToList();
 
-        return matchingCustomers;
-    }
 
     public List<Note> GetNotes() => Store.Notes;
 
@@ -93,7 +93,7 @@ public class CrmService : ICrmService
         Store.Notes.RemoveAll(n => n.Id == id);
     }
 
-    public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
+    public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);
 
     public void SendWelcomeMail(Customer customer)
     {
@@ -105,7 +105,9 @@ public class CrmService : ICrmService
         int activeCustomerCount = 0, leadCustomerCount = 0, lostCustomerCount = 0;
         double activeDealValueSum = 0, leadDealValueSum = 0, lostDealValueSum = 0;
 
-        foreach (var customer in Store.Customers)
+        var customers = _customerRepository.GetAll();
+
+        foreach (var customer in customers)
         {
             if (customer.Status == "Active")
             {
@@ -148,9 +150,12 @@ public class CrmService : ICrmService
 
     public string ExportCsv()
     {
+        var customers = _customerRepository.GetAll();
+
         var csv = "id;namn;epost\n";
-        foreach (var customer in Store.Customers)
+        foreach (var customer in customers)
             csv += customer.Id + ";" + customer.Name + ";" + customer.Email + "\n";
+
         return csv;
     }
 }

@@ -21,6 +21,7 @@ builder.Services.AddSingleton<IPricingRule, VipPricingRule>();
 builder.Services.AddSingleton<PricingCalculator>();
 builder.Services.AddSingleton<CustomerCsvExporter>();
 builder.Services.AddSingleton<CustomerStatsCalculator>();
+builder.Services.AddSingleton(new WelcomeMailSender(Console.Out));
 
 var app = builder.Build();
 

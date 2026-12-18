@@ -12,7 +12,6 @@ public interface ICrmService
     void Archive(int id);
     List<Customer> Search(string query);
     double GetTotalValue();
-    void SendWelcomeMail(Customer customer);
     string Stats();
     string ExportCsv();
 }
@@ -93,11 +92,6 @@ public class CrmService(
         .ToList();
 
     public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);
-
-    public void SendWelcomeMail(Customer customer)
-    {
-        Console.WriteLine("Skickar mejl till " + customer.Email + ": Välkommen " + customer.Name);
-    }
 
     public string Stats()
     {

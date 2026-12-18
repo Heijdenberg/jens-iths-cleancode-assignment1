@@ -38,8 +38,6 @@ public class CrmService(
             throw new InvalidOperationException("E-post finns redan");
         }
 
-        customer.Id = customers.Count + 1;
-
         _customerRepository.Add(customer);
     }
 

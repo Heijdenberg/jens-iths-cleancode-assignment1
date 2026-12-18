@@ -55,6 +55,17 @@ public class CrmServiceTests
     }
 
     [Fact]
+    public void Add_after_deleting_highest_id_does_not_reuse_it()
+    {
+        _svc.Delete(2);
+
+        var newCustomer = new Customer { Name = "Cecilia", Email = "cecilia@example.test" };
+        _svc.Add(newCustomer);
+
+        Assert.Equal(3, newCustomer.Id);
+    }
+
+    [Fact]
     public void Add_gives_every_customer_a_unique_id()
     {
         _svc.Delete(1);

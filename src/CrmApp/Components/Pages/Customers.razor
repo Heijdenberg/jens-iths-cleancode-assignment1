@@ -74,6 +74,7 @@
     private string search = "";
     private string sortBy = "name";
     private int page = 0;
+    private readonly CustomerPagination pagination = new(pageSize: 10);
     private double totalDealValue;
     private string msg = "";
     private string name = "", email = "", company = "", type = "Standard";
@@ -96,7 +97,7 @@
 
     private void Paginate()
     {
-        pageItems = customers.Skip(page * 10).Take(9).ToList();
+        pageItems = pagination.GetPage(customers, page);
     }
 
     private void DoSearch()
@@ -130,7 +131,7 @@
 
     private void Next()
     {
-        if ((page + 1) * 10 < customers.Count) page++;
+        if ((page + 1) * pagination.PageSize < customers.Count) page++;
         Paginate();
     }
 

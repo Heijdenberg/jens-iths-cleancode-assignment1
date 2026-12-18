@@ -37,4 +37,38 @@ public class CustomerCsvExporterTests
             "1;\"Anna\nExempel\";anna@example.test\n",
             result);
     }
+
+    [Fact]
+    public void Export_quotes_customer_name_containing_semicolon()
+    {
+        var exporter = new CustomerCsvExporter();
+        var customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna; Exempel", Email = "anna@example.test" }
+        };
+
+        var result = exporter.Export(customers);
+
+        Assert.Equal(
+            "id;namn;epost\n" +
+            "1;\"Anna; Exempel\";anna@example.test\n",
+            result);
+    }
+
+    [Fact]
+    public void Export_doubles_quotes_in_customer_name_and_quotes_the_field()
+    {
+        var exporter = new CustomerCsvExporter();
+        var customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna \"A\" Exempel", Email = "anna@example.test" }
+        };
+
+        var result = exporter.Export(customers);
+
+        Assert.Equal(
+            "id;namn;epost\n" +
+            "1;\"Anna \"\"A\"\" Exempel\";anna@example.test\n",
+            result);
+    }
 }

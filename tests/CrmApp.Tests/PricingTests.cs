@@ -1,4 +1,5 @@
 using CrmApp.PricingRules;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CrmApp.Tests;
 
@@ -49,5 +50,20 @@ public class PricingTests
         var result = _calculator.Calculate(customer, 100);
 
         Assert.Equal(125, result);
+    }
+
+    [Fact]
+    public void Employee_customer_gets_fifteen_percent_off_before_vat()
+    {
+        var services = new ServiceCollection();
+        services.AddPricingRules();
+        services.AddSingleton<PricingCalculator>();
+        using var provider = services.BuildServiceProvider();
+        var calculator = provider.GetRequiredService<PricingCalculator>();
+        var customer = new Customer { Type = "Anställd" };
+
+        var result = calculator.Calculate(customer, 100);
+
+        Assert.Equal(106.25, result);
     }
 }

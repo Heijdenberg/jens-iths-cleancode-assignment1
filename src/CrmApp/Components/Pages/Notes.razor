@@ -1,6 +1,7 @@
 @page "/notes"
 @rendermode InteractiveServer
 @inject ICrmService crmService
+@inject INoteService noteService
 
 <PageTitle>Anteckningar</PageTitle>
 
@@ -41,19 +42,19 @@
 
     protected override void OnInitialized()
     {
-        notes = crmService.GetNotes();
+        notes = noteService.GetNotes();
     }
 
     private void Add()
     {
-        crmService.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
+        noteService.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
         text = "";
-        notes = crmService.GetNotes();
+        notes = noteService.GetNotes();
     }
 
     private void Remove(int id)
     {
-        crmService.DeleteNote(id);
-        notes = crmService.GetNotes();
+        noteService.DeleteNote(id);
+        notes = noteService.GetNotes();
     }
 }

@@ -1,6 +1,6 @@
 @page "/notes"
 @rendermode InteractiveServer
-@inject ICrmService crmService
+@inject ICustomerReader customerReader
 @inject INoteService noteService
 
 <PageTitle>Anteckningar</PageTitle>
@@ -12,7 +12,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(crmService.GetById(n.CustomerId).Name)</td>
+            <td>@(customerReader.GetById(n.CustomerId).Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
@@ -24,7 +24,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in crmService.GetAll())
+        @foreach (var c in customerReader.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }

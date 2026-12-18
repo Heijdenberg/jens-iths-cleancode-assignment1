@@ -9,7 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddScoped<ICrmService, CrmService>();
+builder.Services.AddScoped<CrmService>();
+builder.Services.AddScoped<ICrmService>(sp => sp.GetRequiredService<CrmService>());
+builder.Services.AddScoped<ICustomerReader>(sp => sp.GetRequiredService<CrmService>());
 builder.Services.AddScoped<INoteService, NoteService>();
 builder.Services.AddSingleton<ICustomerRepository>(new InMemoryCustomerRepository(SampleData.Customers()));
 builder.Services.AddSingleton<INoteRepository>(new InMemoryNoteRepository(SampleData.Notes()));

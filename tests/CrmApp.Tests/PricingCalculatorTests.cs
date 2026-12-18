@@ -7,18 +7,25 @@ public class PricingCalculatorTests
     [Fact]
     public void Matching_customer_type_uses_its_pricing_rule()
     {
-        var calculator = new PricingCalculator(new TestPricingRule());
-        var customer = new Customer { Type = "Test" };
+        var calculator = new PricingCalculator(new List<IPricingRule>
+        {
+            new TestPricingRule("Other", 20),
+            new TestPricingRule("Test", 80)
+        });
+        var otherCustomer = new Customer { Type = "Other" };
+        var testCustomer = new Customer { Type = "Test" };
 
-        var result = calculator.Calculate(customer, 100);
+        var otherResult = calculator.Calculate(otherCustomer, 100);
+        var testResult = calculator.Calculate(testCustomer, 100);
 
-        Assert.Equal(80, result);
+        Assert.Equal(20, otherResult);
+        Assert.Equal(80, testResult);
     }
 
-    private class TestPricingRule : IPricingRule
+    private class TestPricingRule(string customerType, double result) : IPricingRule
     {
-        public string CustomerType => "Test";
+        public string CustomerType => customerType;
 
-        public double Calculate(Customer customer, double price) => 80;
+        public double Calculate(Customer customer, double price) => result;
     }
 }

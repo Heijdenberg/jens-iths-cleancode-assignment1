@@ -5,6 +5,7 @@
 @inject ICrmService crmService
 @inject PricingCalculator pricingCalculator
 @inject WelcomeMailSender welcomeMailSender
+@inject IEnumerable<IPricingRule> pricingRules
 
 <PageTitle>Kunder</PageTitle>
 
@@ -56,9 +57,10 @@
     <input placeholder="E-post" @bind="email" />
     <input placeholder="Företag" @bind="company" />
     <select @bind="type">
-        <option>Standard</option>
-        <option>Premium</option>
-        <option>VIP</option>
+        @foreach (var rule in pricingRules)
+        {
+            <option value="@rule.CustomerType">@rule.CustomerType</option>
+        }
     </select>
     <input type="number" step="0.01" placeholder="Dealvärde" @bind="dealValue" />
     <button @onclick="Save">Spara</button>

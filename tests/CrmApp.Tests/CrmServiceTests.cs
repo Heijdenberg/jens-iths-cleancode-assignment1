@@ -22,7 +22,8 @@ public class CrmServiceTests
 
         _svc = new CrmService(
             new InMemoryCustomerRepository(customers),
-            new InMemoryNoteRepository(new List<Note>()));
+            new InMemoryNoteRepository(new List<Note>()),
+            new CustomerCsvExporter());
     }
 
     [Fact]
@@ -148,7 +149,10 @@ public class CrmServiceTests
 
         var inMemoryCustomerRepository = new InMemoryCustomerRepository(customers);
 
-        var svc = new CrmService(inMemoryCustomerRepository, new InMemoryNoteRepository(new List<Note>()));
+        var svc = new CrmService(
+            inMemoryCustomerRepository,
+            new InMemoryNoteRepository(new List<Note>()),
+            new CustomerCsvExporter());
 
         var result = svc.Stats();
 

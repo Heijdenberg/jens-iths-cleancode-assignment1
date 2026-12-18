@@ -20,10 +20,14 @@ public interface ICrmService
     string ExportCsv();
 }
 
-public class CrmService(ICustomerRepository customerRepository, INoteRepository noteRepository) : ICrmService
+public class CrmService(
+    ICustomerRepository customerRepository,
+    INoteRepository noteRepository,
+    CustomerCsvExporter csvExporter) : ICrmService
 {
     private readonly ICustomerRepository _customerRepository = customerRepository;
     private readonly INoteRepository _noteRepository = noteRepository;
+    private readonly CustomerCsvExporter _csvExporter = csvExporter;
 
     public List<Customer> GetAll() => _customerRepository.GetAll().ToList();
 
@@ -158,14 +162,5 @@ public class CrmService(ICustomerRepository customerRepository, INoteRepository 
         return statsSummary;
     }
 
-    public string ExportCsv()
-    {
-        var customers = _customerRepository.GetAll();
-
-        var csv = "id;namn;epost\n";
-        foreach (var customer in customers)
-            csv += customer.Id + ";" + customer.Name + ";" + customer.Email + "\n";
-
-        return csv;
-    }
+    public string ExportCsv() => _csvExporter.Export(_customerRepository.GetAll());
 }

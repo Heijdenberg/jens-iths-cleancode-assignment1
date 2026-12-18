@@ -16,6 +16,7 @@ builder.Services.AddSingleton<IPricingRule, StandardPricingRule>();
 builder.Services.AddSingleton<IPricingRule, PremiumPricingRule>();
 builder.Services.AddSingleton<IPricingRule, VipPricingRule>();
 builder.Services.AddSingleton<PricingCalculator>();
+builder.Services.AddSingleton<CustomerCsvExporter>();
 
 var app = builder.Build();
 

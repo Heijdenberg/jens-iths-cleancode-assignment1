@@ -11,8 +11,8 @@ public class CrmServiceRepositoryTests
         var firstRepository = new FakeCustomerRepository();
         var secondRepository = new FakeCustomerRepository();
 
-        var firstService = new CrmService(firstRepository, new FakeNoteRepository());
-        var secondService = new CrmService(secondRepository, new FakeNoteRepository());
+        var firstService = new CrmService(firstRepository, new FakeNoteRepository(), new CustomerCsvExporter());
+        var secondService = new CrmService(secondRepository, new FakeNoteRepository(), new CustomerCsvExporter());
         var customer = new Customer
         {
             Name = "Erik",
@@ -28,8 +28,8 @@ public class CrmServiceRepositoryTests
     [Fact]
     public void AddNote_uses_the_injected_note_repository()
     {
-        var firstService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository());
-        var secondService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository());
+        var firstService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository(), new CustomerCsvExporter());
+        var secondService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository(), new CustomerCsvExporter());
         var note = new Note
         {
             CustomerId = 1,
@@ -51,7 +51,7 @@ public class CrmServiceRepositoryTests
             Name = "Anna",
             Email = "anna@example.test"
         });
-        var service = new CrmService(repository, new FakeNoteRepository());
+        var service = new CrmService(repository, new FakeNoteRepository(), new CustomerCsvExporter());
 
         service.Update(new Customer
         {
@@ -72,7 +72,7 @@ public class CrmServiceRepositoryTests
             Name = "Anna",
             Status = "Active"
         });
-        var service = new CrmService(repository, new FakeNoteRepository());
+        var service = new CrmService(repository, new FakeNoteRepository(), new CustomerCsvExporter());
 
         service.Archive(1);
 

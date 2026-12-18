@@ -31,4 +31,14 @@ public class PricingTests
 
         Assert.Equal(105, result);
     }
+
+    [Fact]
+    public void Unknown_customer_type_pays_price_plus_vat()
+    {
+        var customer = new Customer { Type = "Other" };
+
+        var result = Pricing.Calc(customer, 100);
+
+        Assert.Equal(125, result);
+    }
 }

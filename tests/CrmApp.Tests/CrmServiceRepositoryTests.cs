@@ -11,8 +11,8 @@ public class CrmServiceRepositoryTests
         var firstRepository = new FakeCustomerRepository();
         var secondRepository = new FakeCustomerRepository();
 
-        var firstService = new CrmService(firstRepository, new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
-        var secondService = new CrmService(secondRepository, new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
+        var firstService = new CrmService(firstRepository, new CustomerCsvExporter(), new CustomerStatsCalculator());
+        var secondService = new CrmService(secondRepository, new CustomerCsvExporter(), new CustomerStatsCalculator());
         var customer = new Customer
         {
             Name = "Erik",
@@ -26,23 +26,6 @@ public class CrmServiceRepositoryTests
     }
 
     [Fact]
-    public void AddNote_uses_the_injected_note_repository()
-    {
-        var firstService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
-        var secondService = new CrmService(new FakeCustomerRepository(), new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
-        var note = new Note
-        {
-            CustomerId = 1,
-            Text = "Ring om offerten"
-        };
-
-        firstService.AddNote(note);
-
-        Assert.Same(note, Assert.Single(firstService.GetNotes()));
-        Assert.Empty(secondService.GetNotes());
-    }
-
-    [Fact]
     public void Update_saves_changes_when_repository_returns_a_copy()
     {
         var repository = new CopyingCustomerRepository(new Customer
@@ -51,7 +34,7 @@ public class CrmServiceRepositoryTests
             Name = "Anna",
             Email = "anna@example.test"
         });
-        var service = new CrmService(repository, new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
+        var service = new CrmService(repository, new CustomerCsvExporter(), new CustomerStatsCalculator());
 
         service.Update(new Customer
         {
@@ -72,7 +55,7 @@ public class CrmServiceRepositoryTests
             Name = "Anna",
             Status = "Active"
         });
-        var service = new CrmService(repository, new FakeNoteRepository(), new CustomerCsvExporter(), new CustomerStatsCalculator());
+        var service = new CrmService(repository, new CustomerCsvExporter(), new CustomerStatsCalculator());
 
         service.Archive(1);
 
@@ -102,18 +85,6 @@ public class CrmServiceRepositoryTests
                 _customers[index] = customer;
             }
         }
-    }
-
-    private class FakeNoteRepository : INoteRepository
-    {
-        private readonly List<Note> _notes = new();
-
-        public IReadOnlyList<Note> GetAll() => _notes;
-
-        public void Add(Note note) => _notes.Add(note);
-
-        public void Delete(int id) =>
-            _notes.RemoveAll(note => note.Id == id);
     }
 }
 

@@ -11,9 +11,6 @@ public interface ICrmService
     void Delete(int id);
     void Archive(int id);
     List<Customer> Search(string query);
-    List<Note> GetNotes();
-    void AddNote(Note note);
-    void DeleteNote(int id);
     double GetTotalValue();
     void SendWelcomeMail(Customer customer);
     string Stats();
@@ -22,12 +19,10 @@ public interface ICrmService
 
 public class CrmService(
     ICustomerRepository customerRepository,
-    INoteRepository noteRepository,
     CustomerCsvExporter csvExporter,
     CustomerStatsCalculator statsCalculator) : ICrmService
 {
     private readonly ICustomerRepository _customerRepository = customerRepository;
-    private readonly INoteRepository _noteRepository = noteRepository;
     private readonly CustomerCsvExporter _csvExporter = csvExporter;
     private readonly CustomerStatsCalculator _statsCalculator = statsCalculator;
 
@@ -96,18 +91,6 @@ public class CrmService(
         .GetAll()
         .Where(customer => customer.Name.Contains(query) || customer.Company.ToLower().Contains(query.ToLower()))
         .ToList();
-
-
-    public List<Note> GetNotes() => _noteRepository.GetAll().ToList();
-
-    public void AddNote(Note note)
-    {
-        note.Id = _noteRepository.GetAll().Count + 1;
-
-        _noteRepository.Add(note);
-    }
-
-    public void DeleteNote(int id) => _noteRepository.Delete(id);
 
     public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);
 

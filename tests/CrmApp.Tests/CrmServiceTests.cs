@@ -22,7 +22,6 @@ public class CrmServiceTests
 
         _svc = new CrmService(
             new InMemoryCustomerRepository(customers),
-            new InMemoryNoteRepository(new List<Note>()),
             new CustomerCsvExporter(),
             new CustomerStatsCalculator());
     }
@@ -91,31 +90,6 @@ public class CrmServiceTests
     }
 
     [Fact]
-    public void AddNote_assigns_id_and_makes_note_available()
-    {
-        Note testNote = new Note();
-
-        _svc.AddNote(testNote);
-
-        Assert.Equal(1, testNote.Id);
-        Assert.Same(testNote, Assert.Single(_svc.GetNotes()));
-    }
-
-    [Fact]
-    public void DeleteNote_removes_only_the_matching_note()
-    {
-        Note noteToDelete = new Note();
-        Note noteToKeep = new Note();
-
-        _svc.AddNote(noteToDelete);
-        _svc.AddNote(noteToKeep);
-
-        _svc.DeleteNote(1);
-
-        Assert.Same(noteToKeep, Assert.Single(_svc.GetNotes()));
-    }
-
-    [Fact]
     public void Update_changes_existing_customer_fields()
     {
         Customer newCustomer = new Customer();
@@ -152,7 +126,6 @@ public class CrmServiceTests
 
         var svc = new CrmService(
             inMemoryCustomerRepository,
-            new InMemoryNoteRepository(new List<Note>()),
             new CustomerCsvExporter(),
             new CustomerStatsCalculator());
 

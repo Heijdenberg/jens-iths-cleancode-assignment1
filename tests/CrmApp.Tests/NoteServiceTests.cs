@@ -30,4 +30,17 @@ public class NoteServiceTests
 
         Assert.Same(noteToKeep, Assert.Single(service.GetNotes()));
     }
+
+    [Fact]
+    public void AddNote_uses_the_injected_note_repository()
+    {
+        var firstService = new NoteService(new InMemoryNoteRepository(new List<Note>()));
+        var secondService = new NoteService(new InMemoryNoteRepository(new List<Note>()));
+        var note = new Note { CustomerId = 1, Text = "Ring om offerten" };
+
+        firstService.AddNote(note);
+
+        Assert.Same(note, Assert.Single(firstService.GetNotes()));
+        Assert.Empty(secondService.GetNotes());
+    }
 }

@@ -169,12 +169,15 @@
                             newCustomer.DealValue = dealValue;
                             crmService.Add(newCustomer);
                             welcomeMailSender.Send(newCustomer);
+                            msg = "Sparat!";
+                            name = ""; email = ""; company = ""; dealValue = 0;
+                            statsSummary = crmService.Stats();
+                            Load();
                         }
-                        catch { }
-                        msg = "Sparat!";
-                        name = ""; email = ""; company = ""; dealValue = 0;
-                        statsSummary = crmService.Stats();
-                        Load();
+                        catch (InvalidOperationException ex)
+                        {
+                            msg = ex.Message;
+                        }
                     }
                     else { msg = "Ogiltig e-post"; }
                 }

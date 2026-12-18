@@ -7,7 +7,10 @@ public class PricingCalculator(IEnumerable<IPricingRule> rules)
 
     public double Calculate(Customer customer, double price)
     {
-        var rule = _rules[customer.Type];
+        if (!_rules.TryGetValue(customer.Type, out var rule))
+        {
+            rule = _rules["Standard"];
+        }
 
         return rule.Calculate(customer, price);
     }

@@ -112,6 +112,20 @@ public class CrmServiceTests
     }
 
     [Fact]
+    public void Update_rejects_email_without_domain()
+    {
+        var customerWithInvalidEmail = new Customer
+        {
+            Id = 1,
+            Name = "Anna Exempel",
+            Email = "anna@"
+        };
+
+        Assert.Throws<InvalidOperationException>(() => _svc.Update(customerWithInvalidEmail));
+        Assert.Equal("anna@example.test", _svc.GetById(1)?.Email);
+    }
+
+    [Fact]
     public void Stats_reports_counts_and_average_deal_values()
     {
         var customers = new List<Customer>

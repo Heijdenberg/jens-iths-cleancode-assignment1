@@ -22,6 +22,21 @@ public class PricingCalculatorTests
         Assert.Equal(80, testResult);
     }
 
+    [Fact]
+    public void Unknown_customer_type_uses_standard_rule()
+    {
+        var calculator = new PricingCalculator(new List<IPricingRule>
+        {
+            new TestPricingRule("Standard", 77),
+            new TestPricingRule("VIP", 105)
+        });
+        var customer = new Customer { Type = "Unknown" };
+
+        var result = calculator.Calculate(customer, 100);
+
+        Assert.Equal(77, result);
+    }
+
     private class TestPricingRule(string customerType, double result) : IPricingRule
     {
         public string CustomerType => customerType;

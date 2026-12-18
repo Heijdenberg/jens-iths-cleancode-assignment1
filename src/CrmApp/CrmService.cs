@@ -31,6 +31,11 @@ public class CrmService(
 
     public void Add(Customer customer)
     {
+        if (!Helpers.IsValidEmail(customer.Email))
+        {
+            throw new InvalidOperationException("Ogiltig e-post");
+        }
+
         var customers = _customerRepository.GetAll();
 
         if (customers.Any(existingCustomer => existingCustomer.Email == customer.Email))

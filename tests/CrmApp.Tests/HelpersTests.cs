@@ -9,9 +9,15 @@ public class HelpersTests
     }
 
     [Fact]
-    public void Email_with_only_at_sign_is_accepted()
+    public void Email_with_only_at_sign_is_invalid()
     {
-        Assert.True(Helpers.IsValidEmail("@"));
+        Assert.False(Helpers.IsValidEmail("@"));
+    }
+
+    [Fact]
+    public void Email_without_local_part_is_invalid()
+    {
+        Assert.False(Helpers.IsValidEmail("@example.test"));
     }
 
     [Fact]

@@ -20,4 +20,21 @@ public class CustomerCsvExporterTests
             "2;Bo Testsson;bo@example.test\n",
             result);
     }
+
+    [Fact]
+    public void Export_quotes_customer_name_containing_line_break()
+    {
+        var exporter = new CustomerCsvExporter();
+        var customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna\nExempel", Email = "anna@example.test" }
+        };
+
+        var result = exporter.Export(customers);
+
+        Assert.Equal(
+            "id;namn;epost\n" +
+            "1;\"Anna\nExempel\";anna@example.test\n",
+            result);
+    }
 }

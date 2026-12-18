@@ -159,9 +159,7 @@
                     {
                         try
                         {
-                            Customer newCustomer;
-                            if (type == "Premium") newCustomer = new PremiumCustomer();
-                            else newCustomer = new Customer();
+                            var newCustomer = new Customer();
                             newCustomer.Name = name;
                             newCustomer.Email = email;
                             newCustomer.Company = company;

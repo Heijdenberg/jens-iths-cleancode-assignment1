@@ -16,14 +16,6 @@ public class Customer
     }
 }
 
-public class PremiumCustomer : Customer
-{
-    public override void Archive()
-    {
-        throw new NotSupportedException("Premiumkunder kan inte arkiveras");
-    }
-}
-
 public class Note
 {
     public int Id { get; set; }

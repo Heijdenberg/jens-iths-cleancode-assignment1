@@ -25,4 +25,10 @@ public class HelpersTests
     {
         Assert.False(Helpers.IsValidEmail("anna@"));
     }
+
+    [Fact]
+    public void Email_without_dot_in_domain_is_invalid()
+    {
+        Assert.False(Helpers.IsValidEmail("anna@example"));
+    }
 }

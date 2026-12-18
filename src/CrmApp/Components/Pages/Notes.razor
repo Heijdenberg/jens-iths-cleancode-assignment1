@@ -12,7 +12,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(customerReader.GetById(n.CustomerId).Name)</td>
+			<td>@(customerReader.GetById(n.CustomerId)?.Name ?? "Borttagen kund")</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.IsOverdue(DateTime.Today) ? "FÖRSENAD" : "ok")</td>

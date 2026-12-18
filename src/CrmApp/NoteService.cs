@@ -15,12 +15,7 @@ public class NoteService(INoteRepository noteRepository) : INoteService
 
     public List<Note> GetNotes() => _noteRepository.GetAll().ToList();
 
-    public void AddNote(Note note)
-    {
-        note.Id = _noteRepository.GetAll().Count + 1;
-
-        _noteRepository.Add(note);
-    }
+    public void AddNote(Note note) => _noteRepository.Add(note);
 
     public void DeleteNote(int id) => _noteRepository.Delete(id);
 }

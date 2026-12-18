@@ -23,11 +23,13 @@ public interface ICrmService
 public class CrmService(
     ICustomerRepository customerRepository,
     INoteRepository noteRepository,
-    CustomerCsvExporter csvExporter) : ICrmService
+    CustomerCsvExporter csvExporter,
+    CustomerStatsCalculator statsCalculator) : ICrmService
 {
     private readonly ICustomerRepository _customerRepository = customerRepository;
     private readonly INoteRepository _noteRepository = noteRepository;
     private readonly CustomerCsvExporter _csvExporter = csvExporter;
+    private readonly CustomerStatsCalculator _statsCalculator = statsCalculator;
 
     public List<Customer> GetAll() => _customerRepository.GetAll().ToList();
 
@@ -116,46 +118,7 @@ public class CrmService(
 
     public string Stats()
     {
-        int activeCustomerCount = 0, leadCustomerCount = 0, lostCustomerCount = 0;
-        double activeDealValueSum = 0, leadDealValueSum = 0, lostDealValueSum = 0;
-
-        var customers = _customerRepository.GetAll();
-
-        foreach (var customer in customers)
-        {
-            if (customer.Status == "Active")
-            {
-                activeCustomerCount++;
-                activeDealValueSum += customer.DealValue;
-            }
-            else if (customer.Status == "Lead")
-            {
-                leadCustomerCount++;
-                leadDealValueSum += customer.DealValue;
-            }
-            else if (customer.Status == "Lost")
-            {
-                lostCustomerCount++;
-                lostDealValueSum += customer.DealValue;
-            }
-        }
-
-        string statsSummary = "";
-
-        if (activeCustomerCount > 0)
-        {
-            statsSummary += "Active: " + activeCustomerCount + " st, snitt " + activeDealValueSum / activeCustomerCount + "\n";
-        }
-
-        if (leadCustomerCount > 0)
-        {
-            statsSummary += "Lead: " + leadCustomerCount + " st, snitt " + leadDealValueSum / leadCustomerCount + "\n";
-        }
-
-        if (lostCustomerCount > 0)
-        {
-            statsSummary += "Lost: " + lostCustomerCount + " st, snitt " + lostDealValueSum / lostCustomerCount + "\n";
-        }
+        string statsSummary = _statsCalculator.Calculate(_customerRepository.GetAll());
 
         Console.WriteLine(statsSummary);
 

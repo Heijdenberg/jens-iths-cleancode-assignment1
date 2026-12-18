@@ -20,7 +20,7 @@ public interface ICrmService
 public class CrmService(
     ICustomerRepository customerRepository,
     CustomerCsvExporter csvExporter,
-    CustomerStatsCalculator statsCalculator) : ICrmService
+    CustomerStatsCalculator statsCalculator) : ICrmService, ICustomerReader
 {
     private readonly ICustomerRepository _customerRepository = customerRepository;
     private readonly CustomerCsvExporter _csvExporter = csvExporter;

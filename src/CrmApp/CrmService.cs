@@ -52,7 +52,7 @@ public class CrmService(
             return;
         }
 
-        if (customer.Email.Contains("@") == false)
+        if (!Helpers.IsValidEmail(customer.Email))
         {
             throw new InvalidOperationException("Ogiltig e-post");
         }

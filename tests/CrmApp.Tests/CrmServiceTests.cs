@@ -153,6 +153,20 @@ public class CrmServiceTests
     }
 
     [Fact]
+    public void Update_rejects_email_used_by_another_customer()
+    {
+        var customerWithTakenEmail = new Customer
+        {
+            Id = 1,
+            Name = "Anna Exempel",
+            Email = "bo@example.test"
+        };
+
+        Assert.Throws<InvalidOperationException>(() => _svc.Update(customerWithTakenEmail));
+        Assert.Equal("anna@example.test", _svc.GetById(1)?.Email);
+    }
+
+    [Fact]
     public void Stats_reports_counts_and_average_deal_values()
     {
         var customers = new List<Customer>

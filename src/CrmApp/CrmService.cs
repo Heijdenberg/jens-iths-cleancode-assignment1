@@ -65,6 +65,11 @@ public class CrmService(
             throw new InvalidOperationException("Namn saknas");
         }
 
+        if (_customerRepository.GetAll().Any(other => other.Id != customer.Id && other.Email == customer.Email))
+        {
+            throw new InvalidOperationException("E-post finns redan");
+        }
+
         oldCustomer.Name = customer.Name;
         oldCustomer.Email = customer.Email;
         oldCustomer.Company = customer.Company;

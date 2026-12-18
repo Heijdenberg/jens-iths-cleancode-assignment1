@@ -1,13 +1,22 @@
+using CrmApp.PricingRules;
+
 namespace CrmApp.Tests;
 
 public class PricingTests
 {
+    private readonly PricingCalculator _calculator = new(new List<IPricingRule>
+    {
+        new StandardPricingRule(),
+        new PremiumPricingRule(),
+        new VipPricingRule()
+    });
+
     [Fact]
     public void Standard_customer_pays_price_plus_vat()
     {
         var customer = new Customer { Type = "Standard" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _calculator.Calculate(customer, 100);
 
         Assert.Equal(125, result);
     }
@@ -17,7 +26,7 @@ public class PricingTests
     {
         var customer = new Customer { Type = "Premium" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _calculator.Calculate(customer, 100);
 
         Assert.Equal(112.5, result);
     }
@@ -27,7 +36,7 @@ public class PricingTests
     {
         var customer = new Customer { Type = "VIP" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _calculator.Calculate(customer, 100);
 
         Assert.Equal(105, result);
     }
@@ -37,7 +46,7 @@ public class PricingTests
     {
         var customer = new Customer { Type = "Other" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _calculator.Calculate(customer, 100);
 
         Assert.Equal(125, result);
     }

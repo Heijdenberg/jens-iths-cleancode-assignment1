@@ -37,26 +37,6 @@ public class PricingCalculatorTests
         Assert.Equal(77, result);
     }
 
-    [Theory]
-    [InlineData("Standard", 125)]
-    [InlineData("Premium", 112.5)]
-    [InlineData("VIP", 105)]
-    [InlineData("Unknown", 125)]
-    public void Real_pricing_rules_give_the_same_prices_as_before(string customerType, double expected)
-    {
-        var calculator = new PricingCalculator(new List<IPricingRule>
-        {
-            new StandardPricingRule(),
-            new PremiumPricingRule(),
-            new VipPricingRule()
-        });
-        var customer = new Customer { Type = customerType };
-
-        var result = calculator.Calculate(customer, 100);
-
-        Assert.Equal(expected, result);
-    }
-
     private class TestPricingRule(string customerType, double result) : IPricingRule
     {
         public string CustomerType => customerType;

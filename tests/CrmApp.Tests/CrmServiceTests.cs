@@ -34,12 +34,17 @@ public class CrmServiceTests
         Assert.Single(result);
     }
 
-    [Fact]
-    public void Search_finds_customer_by_name_in_any_case()
+    [Theory]
+    [InlineData("anna")]
+    [InlineData("ANNA")]
+    [InlineData("AnNa")]
+    public void Search_finds_customer_by_name_in_any_case(string query)
     {
-        var result = _svc.Search("anna");
+        var result = _svc.Search(query);
 
-        Assert.Single(result);
+        var match = Assert.Single(result);
+        Assert.Equal(1, match.Id);
+        Assert.Equal("Anna Exempel", match.Name);
     }
 
     [Fact]

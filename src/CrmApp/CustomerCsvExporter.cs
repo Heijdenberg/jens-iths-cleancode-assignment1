@@ -8,9 +8,19 @@ public class CustomerCsvExporter
 
         foreach (var customer in customers)
         {
-            csv += customer.Id + ";" + customer.Name + ";" + customer.Email + "\n";
+            csv += customer.Id + ";" + EscapeField(customer.Name) + ";" + EscapeField(customer.Email) + "\n";
         }
 
         return csv;
+    }
+
+    private static string EscapeField(string value)
+    {
+        if (value.Contains(';') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+        {
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+
+        return value;
     }
 }

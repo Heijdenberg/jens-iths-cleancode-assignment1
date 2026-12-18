@@ -15,4 +15,19 @@ public class NoteServiceTests
         Assert.Equal(1, note.Id);
         Assert.Same(note, Assert.Single(service.GetNotes()));
     }
+
+    [Fact]
+    public void DeleteNote_removes_only_the_matching_note()
+    {
+        var service = new NoteService(new InMemoryNoteRepository(new List<Note>()));
+        var noteToDelete = new Note { CustomerId = 1, Text = "Ring om offerten" };
+        var noteToKeep = new Note { CustomerId = 2, Text = "Skicka avtal" };
+
+        service.AddNote(noteToDelete);
+        service.AddNote(noteToKeep);
+
+        service.DeleteNote(noteToDelete.Id);
+
+        Assert.Same(noteToKeep, Assert.Single(service.GetNotes()));
+    }
 }

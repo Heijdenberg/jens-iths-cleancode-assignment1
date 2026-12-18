@@ -1,5 +1,6 @@
 using CrmApp;
 using CrmApp.Components;
+using CrmApp.PricingRules;
 using CrmApp.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,10 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<ICrmService, CrmService>();
 builder.Services.AddSingleton<ICustomerRepository>(new InMemoryCustomerRepository(SampleData.Customers()));
 builder.Services.AddSingleton<INoteRepository>(new InMemoryNoteRepository(SampleData.Notes()));
+builder.Services.AddSingleton<IPricingRule, StandardPricingRule>();
+builder.Services.AddSingleton<IPricingRule, PremiumPricingRule>();
+builder.Services.AddSingleton<IPricingRule, VipPricingRule>();
+builder.Services.AddSingleton<PricingCalculator>();
 
 var app = builder.Build();
 

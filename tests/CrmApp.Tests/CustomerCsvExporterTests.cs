@@ -1,0 +1,23 @@
+namespace CrmApp.Tests;
+
+public class CustomerCsvExporterTests
+{
+    [Fact]
+    public void Export_returns_header_and_one_row_per_given_customer()
+    {
+        var exporter = new CustomerCsvExporter();
+        var customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB" },
+            new Customer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget" }
+        };
+
+        var result = exporter.Export(customers);
+
+        Assert.Equal(
+            "id;namn;epost\n" +
+            "1;Anna Exempel;anna@example.test\n" +
+            "2;Bo Testsson;bo@example.test\n",
+            result);
+    }
+}

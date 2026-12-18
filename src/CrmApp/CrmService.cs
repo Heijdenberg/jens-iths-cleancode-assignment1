@@ -86,7 +86,9 @@ public class CrmService(
 
     public List<Customer> Search(string query) => _customerRepository
         .GetAll()
-        .Where(customer => customer.Name.Contains(query) || customer.Company.ToLower().Contains(query.ToLower()))
+        .Where(customer =>
+            customer.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            customer.Company.Contains(query, StringComparison.OrdinalIgnoreCase))
         .ToList();
 
     public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);

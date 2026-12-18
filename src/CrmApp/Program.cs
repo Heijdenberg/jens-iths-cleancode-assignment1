@@ -15,9 +15,7 @@ builder.Services.AddScoped<ICustomerReader>(sp => sp.GetRequiredService<CrmServi
 builder.Services.AddScoped<INoteService, NoteService>();
 builder.Services.AddSingleton<ICustomerRepository>(new InMemoryCustomerRepository(SampleData.Customers()));
 builder.Services.AddSingleton<INoteRepository>(new InMemoryNoteRepository(SampleData.Notes()));
-builder.Services.AddSingleton<IPricingRule, StandardPricingRule>();
-builder.Services.AddSingleton<IPricingRule, PremiumPricingRule>();
-builder.Services.AddSingleton<IPricingRule, VipPricingRule>();
+builder.Services.AddPricingRules();
 builder.Services.AddSingleton<PricingCalculator>();
 builder.Services.AddSingleton<CustomerCsvExporter>();
 builder.Services.AddSingleton<CustomerStatsCalculator>();

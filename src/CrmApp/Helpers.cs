@@ -4,54 +4,42 @@ public static class Helpers
 {
     public static bool IsValidEmail(string email)
     {
-        return email.Contains("@");
+        var parts = email.Split('@');
+
+        if (parts.Length != 2)
+        {
+            return false;
+        }
+
+        var localPart = parts[0];
+        var domainParts = parts[1].Split('.');
+
+        return localPart.Length > 0
+            && domainParts.Length >= 2
+            && domainParts.All(part => part.Length > 0);
     }
 
-    public static string Money(double v)
+    public static string Money(double amount)
     {
-        return v + " kr";
+        return amount + " kr";
     }
 
     // public static string Money2(double v) { return v.ToString("N2") + " SEK"; }
 
-    public static string Fmt(Customer x)
+    public static string Fmt(Customer customer)
     {
-        string r = x.Name + " (" + x.Company + ")";
-        if (x.Type == "VIP") r = "** " + r;
-        if (x.Type == "Premium") r = "* " + r;
-        return r;
-    }
+        string customerLabel = customer.Name + " (" + customer.Company + ")";
 
-    public static double OldCalc(double a, int t)
-    {
-        // gammal prisberäkning, används inte längre
-        if (t == 1) return a * 1.25;
-        if (t == 2) return a * 1.125;
-        return a * 1.05;
-    }
-}
+        if (customer.Type == "VIP")
+        {
+            customerLabel = "** " + customerLabel;
+        }
 
-public static class Pricing
-{
-    public static double Calc(Customer c, double price)
-    {
-        double result;
-        if (c.Type == "Standard")
+        if (customer.Type == "Premium")
         {
-            result = price * 1.25;
+            customerLabel = "* " + customerLabel;
         }
-        else if (c.Type == "Premium")
-        {
-            result = (price - price * 0.1) * 1.25;
-        }
-        else if (c.Type == "VIP")
-        {
-            result = price * 1.25 - price * 0.2;
-        }
-        else
-        {
-            result = price * 1.25;
-        }
-        return result;
+
+        return customerLabel;
     }
 }

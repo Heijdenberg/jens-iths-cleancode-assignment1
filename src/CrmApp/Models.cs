@@ -16,14 +16,6 @@ public class Customer
     }
 }
 
-public class PremiumCustomer : Customer
-{
-    public override void Archive()
-    {
-        throw new NotSupportedException("Premiumkunder kan inte arkiveras");
-    }
-}
-
 public class Note
 {
     public int Id { get; set; }
@@ -31,4 +23,6 @@ public class Note
     public string Text { get; set; } = "";
     public DateTime Due { get; set; }
     public bool Done { get; set; }
+
+    public bool IsOverdue(DateTime currentDate) => !Done && Due.Date < currentDate.Date;
 }

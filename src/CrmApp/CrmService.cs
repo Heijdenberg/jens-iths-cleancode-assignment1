@@ -1,111 +1,116 @@
+using CrmApp.Repositories;
+
 namespace CrmApp;
 
 public interface ICrmService
 {
     List<Customer> GetAll();
     Customer? GetById(int id);
-    void Add(Customer c);
-    void Update(Customer c);
+    void Add(Customer customer);
+    void Update(Customer customer);
     void Delete(int id);
     void Archive(int id);
-    List<Customer> Search(string q);
-    List<Note> GetNotes();
-    void AddNote(Note n);
-    void DeleteNote(int id);
+    List<Customer> Search(string query);
     double GetTotalValue();
-    void SendWelcomeMail(Customer c);
     string Stats();
     string ExportCsv();
 }
 
-public class CrmService : ICrmService
+public class CrmService(
+    ICustomerRepository customerRepository,
+    CustomerCsvExporter csvExporter,
+    CustomerStatsCalculator statsCalculator) : ICrmService, ICustomerReader
 {
-    public List<Customer> GetAll() => Store.Customers;
+    private readonly ICustomerRepository _customerRepository = customerRepository;
+    private readonly CustomerCsvExporter _csvExporter = csvExporter;
+    private readonly CustomerStatsCalculator _statsCalculator = statsCalculator;
 
-    public Customer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
+    public List<Customer> GetAll() => _customerRepository.GetAll().ToList();
 
-    public void Add(Customer c)
+    public Customer? GetById(int id) => _customerRepository.GetById(id);
+
+    public void Add(Customer customer)
     {
-        if (Store.Customers.Any(x => x.Email == c.Email))
-            throw new InvalidOperationException("E-post finns redan");
-        c.Id = Store.Customers.Count + 1;
-        Store.Customers.Add(c);
-    }
-
-    public void Update(Customer c)
-    {
-        var old = GetById(c.Id);
-        if (old == null) return;
-        if (c.Email.Contains("@") == false)
+        if (!Helpers.IsValidEmail(customer.Email))
+        {
             throw new InvalidOperationException("Ogiltig e-post");
-        if (c.Name == "")
-            throw new InvalidOperationException("Namn saknas");
-        old.Name = c.Name;
-        old.Email = c.Email;
-        old.Company = c.Company;
-        old.DealValue = c.DealValue;
+        }
+
+        var customers = _customerRepository.GetAll();
+
+        if (customers.Any(existingCustomer => existingCustomer.Email == customer.Email))
+        {
+            throw new InvalidOperationException("E-post finns redan");
+        }
+
+        _customerRepository.Add(customer);
     }
 
-    public void Delete(int id)
+    public void Update(Customer customer)
     {
-        Store.Customers.RemoveAll(c => c.Id == id);
+        var oldCustomer = _customerRepository.GetById(customer.Id);
+
+        if (oldCustomer == null)
+        {
+            return;
+        }
+
+        if (!Helpers.IsValidEmail(customer.Email))
+        {
+            throw new InvalidOperationException("Ogiltig e-post");
+        }
+
+        if (customer.Name == "")
+        {
+            throw new InvalidOperationException("Namn saknas");
+        }
+
+        if (_customerRepository.GetAll().Any(other => other.Id != customer.Id && other.Email == customer.Email))
+        {
+            throw new InvalidOperationException("E-post finns redan");
+        }
+
+        oldCustomer.Name = customer.Name;
+        oldCustomer.Email = customer.Email;
+        oldCustomer.Company = customer.Company;
+        oldCustomer.DealValue = customer.DealValue;
+
+        _customerRepository.Update(oldCustomer);
     }
+
+    public void Delete(int id) => _customerRepository.Delete(id);
 
     public void Archive(int id)
     {
-        GetById(id)?.Archive();
+        Customer? customer = _customerRepository.GetById(id);
+
+        if (customer is null)
+        {
+            return;
+        }
+
+        customer.Archive();
+
+        _customerRepository.Update(customer);
     }
 
-    public List<Customer> Search(string q)
-    {
-        return Store.Customers
-            .Where(c => c.Name.Contains(q) || c.Company.ToLower().Contains(q.ToLower()))
-            .ToList();
-    }
+    public List<Customer> Search(string query) => _customerRepository
+        .GetAll()
+        .Where(customer =>
+            customer.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            customer.Company.Contains(query, StringComparison.OrdinalIgnoreCase))
+        .ToList();
 
-    public List<Note> GetNotes() => Store.Notes;
-
-    public void AddNote(Note n)
-    {
-        n.Id = Store.Notes.Count + 1;
-        Store.Notes.Add(n);
-    }
-
-    public void DeleteNote(int id)
-    {
-        Store.Notes.RemoveAll(n => n.Id == id);
-    }
-
-    public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
-
-    public void SendWelcomeMail(Customer c)
-    {
-        Console.WriteLine("Skickar mejl till " + c.Email + ": Välkommen " + c.Name);
-    }
+    public double GetTotalValue() => _customerRepository.GetAll().Sum(c => c.DealValue);
 
     public string Stats()
     {
-        int a = 0, b = 0, d = 0;
-        double sa = 0, sb = 0, sd = 0;
-        foreach (var x in Store.Customers)
-        {
-            if (x.Status == "Active") { a++; sa += x.DealValue; }
-            else if (x.Status == "Lead") { b++; sb += x.DealValue; }
-            else if (x.Status == "Lost") { d++; sd += x.DealValue; }
-        }
-        string r = "";
-        if (a > 0) r += "Active: " + a + " st, snitt " + sa / a + "\n";
-        if (b > 0) r += "Lead: " + b + " st, snitt " + sb / b + "\n";
-        if (d > 0) r += "Lost: " + d + " st, snitt " + sd / d + "\n";
-        Console.WriteLine(r);
-        return r;
+        string statsSummary = _statsCalculator.Calculate(_customerRepository.GetAll());
+
+        Console.WriteLine(statsSummary);
+
+        return statsSummary;
     }
 
-    public string ExportCsv()
-    {
-        var s = "id;namn;epost\n";
-        foreach (var c in Store.Customers)
-            s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
-        return s;
-    }
+    public string ExportCsv() => _csvExporter.Export(_customerRepository.GetAll());
 }
